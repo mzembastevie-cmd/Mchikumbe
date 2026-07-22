@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mchikumbe · Malawi Market</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌽</text></svg>" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+    body { background-color: #0d0d0d; color: #f5f0e8; min-height: 100vh; display: flex; flex-direction: column; }
+    :root { --gold: #d4af37; --gold-light: #f0d060; --card-bg: #181818; --border-gold: #b8962e; }
+    a { color: var(--gold); text-decoration: none; }
+    .header {
+      background: #0a0a0a;
+      border-bottom: 2px solid var(--gold);
+      padding: 0.8rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+      background: rgba(10,10,10,0.95);
+    }
+    .logo h1 { font-size: 1.9rem; font-weight: 600; letter-spacing: 1px; color: var(--gold); text-shadow: 0 0 6px rgba(212,175,55,0.3); }
+    .logo span { font-size: 0.9rem; color: #aaa; display: block; margin-top: -6px; letter-spacing: 1px; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; }
+    .nav-links a { color: #eee; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: 30px; transition: 0.2s; border: 1px solid transparent; cursor: pointer; }
+    .nav-links a:hover { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+    .nav-links a.active { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+    .nav-links .btn-gold { background: var(--gold); color: #0a0a0a; font-weight: 600; padding: 0.4rem 1.2rem; border-radius: 40px; border: 1px solid var(--gold); }
+    .nav-links .btn-gold:hover { background: transparent; color: var(--gold); }
+    .container { max-width: 1300px; margin: 0 auto; padding: 1.5rem 2rem; flex: 1; width: 100%; }
+    .section-title { font-size: 1.8rem; border-left: 6px solid var(--gold); padding-left: 1rem; margin: 2rem 0 1.5rem 0; color: #f5f0e8; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
+    .section-title .badge-count { background: #2a241a; padding: 0.1rem 0.8rem; border-radius: 30px; font-size: 0.9rem; border: 1px solid #7a6a44; }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.8rem; margin-top: 1rem; }
+    .commodity-card {
+      background: var(--card-bg);
+      border: 1px solid #2f2a1f;
+      border-radius: 16px;
+      padding: 1.2rem 1rem 1.5rem;
+      transition: 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .commodity-card:hover { border-color: var(--gold); transform: translateY(-6px); box-shadow: 0 12px 30px rgba(212,175,55,0.15); }
+    .commodity-card .emoji-big { font-size: 3rem; text-align: center; background: #25201a; border-radius: 12px; padding: 0.2rem; }
+    .commodity-card h4 { font-size: 1.3rem; margin: 0.7rem 0 0.2rem; color: var(--gold); }
+    .commodity-card .meta { font-size: 0.9rem; color: #bbb; display: flex; justify-content: space-between; margin: 0.3rem 0; }
+    .commodity-card .price { font-weight: 700; color: #f5e7b0; font-size: 1.2rem; }
+    .commodity-card .status-badge { font-size: 0.75rem; padding: 0.2rem 0.8rem; border-radius: 20px; display: inline-block; margin-top: 0.3rem; }
+    .status-available { background: #1e4a1e; color: #7ddf7d; border: 1px solid #2d7a2d; }
+    .status-booked { background: #4a2e1e; color: #df9d7d; border: 1px solid #7a4d2d; }
+    .status-pending { background: #4a4a1e; color: #dfdf7d; border: 1px solid #7a7a2d; }
+    .status-rejected { background: #4a1e1e; color: #df7d7d; border: 1px solid #7a2d2d; }
+    .btn-book { background: var(--gold); border: none; color: #0d0d0d; font-weight: 700; padding: 0.6rem 0; border-radius: 40px; margin-top: 0.8rem; cursor: pointer; transition: 0.15s; border: 1px solid var(--gold); width: 100%; }
+    .btn-book:hover { background: transparent; color: var(--gold); }
+    .btn-book:disabled { opacity: 0.4; cursor: not-allowed; background: #555; border-color: #555; color: #999; }
+    .farmer-dash, .admin-panel, .farmers-list { background: #12100e; border: 1px solid #3f382a; border-radius: 24px; padding: 1.8rem; margin-top: 2rem; }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label { display: block; font-weight: 500; color: #ddd; margin-bottom: 0.3rem; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.7rem 1rem; background: #23201a; border: 1px solid #4a4130; border-radius: 40px; color: #f0ece4; outline: none; }
+    .form-group input:focus, .form-group select:focus { border-color: var(--gold); }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .btn-gold-fill { background: var(--gold); border: none; color: #0d0d0d; font-weight: 700; padding: 0.7rem 2rem; border-radius: 60px; cursor: pointer; border: 1px solid var(--gold); transition: 0.2s; }
+    .btn-gold-fill:hover { background: transparent; color: var(--gold); }
+    .btn-danger { background: #5f2a2a; border-color: #7a3d3d; }
+    .btn-danger:hover { background: transparent; color: #df7d7d; border-color: #df7d7d; }
+    .btn-success { background: #1e5f2a; border-color: #2d7a3d; }
+    .btn-success:hover { background: transparent; color: #7ddf7d; border-color: #7ddf7d; }
+    .btn-warning { background: #5f5f2a; border-color: #7a7a3d; }
+    .btn-warning:hover { background: transparent; color: #dfdf7d; border-color: #dfdf7d; }
+    .admin-stats { display: flex; gap: 2rem; flex-wrap: wrap; margin: 1rem 0; }
+    .stat-card { background: #1f1b16; padding: 0.8rem 1.8rem; border-radius: 40px; border-left: 4px solid var(--gold); }
+    .stat-card span { color: var(--gold); font-weight: 700; font-size: 1.4rem; }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1.2rem 0; }
+    .home-hero { background: linear-gradient(145deg, #14110e, #0a0806); padding: 2rem; border-radius: 30px; border: 1px solid #4f422b; margin-bottom: 2rem; }
+    .footer { margin-top: 3rem; border-top: 1px solid #2f2a1f; padding: 1.5rem 2rem; text-align: center; background: #0a0a0a; color: #b8b0a0; font-size: 0.95rem; }
+    .footer i { color: var(--gold); margin: 0 4px; }
+    .footer .github-link { color: var(--gold); transition: 0.2s; }
+    .footer .github-link:hover { color: #fff; }
+    .hidden { display: none !important; }
+    .flex { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .badge { background: #2a241a; padding: 0.2rem 0.9rem; border-radius: 30px; border: 1px solid #7a6a44; }
+    .login-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center;
+      z-index: 1000; backdrop-filter: blur(4px);
+    }
+    .login-box {
+      background: #1a1713; border: 2px solid var(--gold); border-radius: 30px;
+      padding: 2.5rem 2rem; max-width: 420px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+    }
+    .login-box h2 { color: var(--gold); text-align: center; margin-bottom: 1.5rem; }
+    .login-box .form-group input { background: #2a241e; border: 1px solid #5a4d35; color: #f0ece4; }
+    .login-error { color: #e74c3c; text-align: center; margin-top: 0.8rem; font-size: 0.95rem; }
+    .transaction-section { background: #1c1915; padding: 1.5rem; border-radius: 24px; margin-top: 1.5rem; border: 1px solid #3f382a; }
+    .file-upload-area { border: 2px dashed #5a4d35; border-radius: 16px; padding: 1.5rem; text-align: center; cursor: pointer; transition: 0.2s; }
+    .file-upload-area:hover { border-color: var(--gold); background: #23201a; }
+    .file-upload-area input { display: none; }
+    .pending-item { border-left: 3px solid #d4af37; padding-left: 0.8rem; margin: 0.5rem 0; }
+    .pending-item.rejected { border-left-color: #d43737; opacity: 0.6; }
+    .pending-item.approved { border-left-color: #37d437; }
+    .market-filters { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .filter-btn { background: #23201a; border: 1px solid #4a4130; color: #ddd; padding: 0.5rem 1.5rem; border-radius: 40px; cursor: pointer; transition: 0.2s; }
+    .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .filter-btn.active { background: var(--gold); color: #0d0d0d; border-color: var(--gold); }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+    .github-ribbon {
+      position: fixed; top: 0; right: 0; z-index: 999;
+      background: var(--gold); color: #0d0d0d; padding: 0.5rem 1.5rem;
+      transform: rotate(45deg) translate(30px, -30px);
+      font-weight: 700; font-size: 0.7rem; text-transform: uppercase;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      border: 1px solid #b8962e;
+    }
+    .city-group { margin-bottom: 2rem; }
+    .city-group h3 { color: var(--gold); font-size: 1.4rem; border-bottom: 1px solid #3f382a; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+    .farmer-item { background: #1c1915; padding: 0.8rem 1.2rem; border-radius: 12px; margin-bottom: 0.5rem; display: flex; justify-content: space-between; align-items: center; border-left: 3px solid var(--gold); flex-wrap: wrap; gap: 0.5rem; }
+    .farmer-item .name { color: #f5f0e8; font-weight: 500; }
+    .farmer-item .phone { color: #aaa; font-size: 0.9rem; }
+    .farmer-item .business-id { color: #888; font-size: 0.8rem; background: #2a241a; padding: 0.1rem 0.6rem; border-radius: 20px; }
+    .farmers-list .no-farmers { color: #888; text-align: center; padding: 2rem; }
+    .activity-log { background: #1c1915; padding: 1rem; border-radius: 16px; max-height: 300px; overflow-y: auto; }
+    .activity-item { border-bottom: 1px solid #2f2a1f; padding: 0.5rem 0; font-size: 0.9rem; color: #ccc; }
+    .activity-item .time { color: #666; font-size: 0.8rem; }
+    .activity-item .highlight { color: var(--gold); }
+    .status-approved { color: #7ddf7d; }
+    .status-rejected { color: #df7d7d; }
+    .status-pending-text { color: #dfdf7d; }
+    @media (max-width: 700px) {
+      .header { flex-direction: column; align-items: stretch; gap: 0.8rem; }
+      .nav-links { justify-content: center; }
+      .form-row { grid-template-columns: 1fr; }
+      .admin-stats { flex-direction: column; gap: 0.8rem; }
+      .github-ribbon { display: none; }
+      .farmer-item { flex-direction: column; align-items: flex-start; gap: 0.3rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GitHub Ribbon -->
+  <div class="github-ribbon">
+    <i class="fab fa-github"></i> GitHub Pages
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="adminLoginModal" class="login-overlay hidden">
+    <div class="login-box">
+      <h2><i class="fas fa-shield-alt"></i> Admin Login</h2>
+      <div class="form-group">
+        <label><i class="fas fa-user"></i> Username</label>
+        <input type="text" id="adminLoginUser" placeholder="Enter username" />
+      </div>
+      <div class="form-group">
+        <label><i class="fas fa-lock"></i> Password</label>
+        <input type="password" id="adminLoginPass" placeholder="Enter password" />
+      </div>
+      <button id="adminLoginSubmit" class="btn-gold-fill" style="width:100%;"><i class="fas fa-sign-in-alt"></i> Login</button>
+      <div id="adminLoginError" class="login-error"></div>
+      <button id="adminLoginClose" style="background:transparent; color:#888; border:none; width:100%; margin-top:0.8rem; cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- FARMER LOGIN MODAL -->
+  <div id="farmerLoginModal" class="login-overlay hidden">
+    <div class="login-box">
+      <h2><i class="fas fa-tractor"></i> Farmer Login</h2>
+      <div class="form-group">
+        <label><i class="fas fa-id-badge"></i> Business ID</label>
+        <input type="text" id="farmerLoginId" placeholder="e.g. BID-CHI1234" />
+      </div>
+      <button id="farmerLoginSubmit" class="btn-gold-fill" style="width:100%;"><i class="fas fa-sign-in-alt"></i> Login</button>
+      <div id="farmerLoginError" class="login-error"></div>
+      <button id="farmerLoginClose" style="background:transparent; color:#888; border:none; width:100%; margin-top:0.8rem; cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <h1><i class="fas fa-store" style="color: var(--gold);"></i> Mchikumbe</h1>
+      <span>online market · Malawi cities</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#home" class="active" data-page="home"><i class="fas fa-home"></i> Home</a>
+      <a href="#market" data-page="market"><i class="fas fa-shopping-basket"></i> Market</a>
+      <a href="#farmers" data-page="farmers"><i class="fas fa-users"></i> Farmers</a>
+      <a href="#admin" data-page="admin"><i class="fas fa-user-cog"></i> Admin</a>
+      <a href="#" id="registerBtn" class="btn-gold"><i class="fas fa-user-plus"></i> Register</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- HOME PAGE -->
+    <section id="home-page" class="page-section active">
+      <div class="home-hero">
+        <h2 style="color: var(--gold); font-size: 2.2rem;"><i class="fas fa-balance-scale"></i> Compare & connect</h2>
+        <p style="font-size: 1.1rem; max-width: 700px; margin: 0.8rem 0; color: #ccc;">Blantyre · Zomba · Mzuzu · Lilongwe — Farmers offer maize, pigeon beans, soya, rice, sorghum. Consumers compare prices and book directly.</p>
+        <div class="flex" style="gap: 1rem; margin-top: 0.6rem;">
+          <span class="badge"><i class="fas fa-check-circle" style="color: var(--gold);"></i> <span id="farmerCount">0</span> farmers</span>
+          <span class="badge"><i class="fas fa-tag" style="color: var(--gold);"></i> <span id="commodityCount">0</span> offers</span>
+          <span class="badge"><i class="fas fa-phone-alt"></i> admin connects</span>
+        </div>
+      </div>
+      <div class="section-title"><i class="fas fa-warehouse"></i> Available commodities</div>
+      <div id="commodityGrid" class="card-grid"></div>
+    </section>
+
+    <!-- MARKET PAGE -->
+    <section id="market-page" class="page-section">
+      <div class="section-title">
+        <i class="fas fa-store-alt"></i> Full Market Catalog
+        <span class="badge-count" id="marketTotalCount">0 items</span>
+      </div>
+      <div class="market-filters">
+        <button class="filter-btn active" data-filter="all">All Goods</button>
+        <button class="filter-btn" data-filter="available">Available</button>
+        <button class="filter-btn" data-filter="booked">Booked</button>
+        <button class="filter-btn" data-filter="pending">Pending Approval</button>
+        <button class="filter-btn" data-filter="rejected">Rejected</button>
+      </div>
+      <div id="marketGrid" class="card-grid"></div>
+    </section>
+
+    <!-- FARMERS LIST PAGE -->
+    <section id="farmers-page" class="page-section">
+      <div class="section-title">
+        <i class="fas fa-users"></i> Registered Farmers by City
+        <span class="badge-count" id="farmersTotalCount">0 farmers</span>
+      </div>
+      <div class="farmers-list" id="farmersListContainer">
+        <!-- Dynamically populated -->
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="admin-page" class="page-section">
+      <div class="admin-panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;">
+          <h4 style="color: var(--gold);"><i class="fas fa-shield-alt"></i> Admin dashboard</h4>
+          <span id="adminStatus" style="color: #d4af37; background: #1f1b16; padding: 0.4rem 1.2rem; border-radius: 40px; border:1px solid #b8962e;">🔒 Not logged in</span>
+        </div>
+        <div id="adminDashboard" class="hidden">
+          <div class="admin-stats">
+            <div class="stat-card"><i class="fas fa-boxes"></i> Total: <span id="statCommodities">0</span></div>
+            <div class="stat-card"><i class="fas fa-users"></i> Farmers: <span id="statFarmers">0</span></div>
+            <div class="stat-card"><i class="fas fa-shopping-cart"></i> Bookings: <span id="statBookings">0</span></div>
+            <div class="stat-card"><i class="fas fa-clock"></i> Pending: <span id="statPending">0</span></div>
+            <div class="stat-card"><i class="fas fa-check-circle" style="color:#7ddf7d;"></i> Approved: <span id="statApproved">0</span></div>
+            <div class="stat-card"><i class="fas fa-times-circle" style="color:#df7d7d;"></i> Rejected: <span id="statRejected">0</span></div>
+          </div>
+          <div class="admin-actions">
+            <button id="adminApproveBtn" class="btn-gold-fill btn-success"><i class="fas fa-check-circle"></i> Approve Selected</button>
+            <button id="adminRejectBtn" class="btn-gold-fill btn-danger"><i class="fas fa-times-circle"></i> Reject Selected</button>
+            <button id="adminDeleteCommodityBtn" class="btn-gold-fill btn-danger"><i class="fas fa-trash-alt"></i> Delete Commodity</button>
+            <button id="adminClearBookingsBtn" class="btn-gold-fill btn-danger"><i class="fas fa-eraser"></i> Clear Bookings</button>
+            <button id="adminLogoutBtn" class="btn-gold-fill btn-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
+          </div>
+          <div id="adminMsg" style="margin-top: 0.8rem; color: #e0d6b0;"></div>
+          
+          <div style="margin-top: 1.5rem; background: #1c1915; padding: 1rem; border-radius: 20px;">
+            <h5><i class="fas fa-clock"></i> Pending Verifications <span id="pendingCountBadge" style="background: #4a4a1e; padding: 0.1rem 0.6rem; border-radius: 20px; font-size: 0.8rem;"></span></h5>
+            <div id="pendingList" style="color: #ccc; font-size: 0.9rem; max-height: 200px; overflow-y: auto;"></div>
+          </div>
+          
+          <div style="margin-top: 1rem; background: #1c1915; padding: 1rem; border-radius: 20px;">
+            <h5><i class="fas fa-list-ul"></i> Recent bookings</h5>
+            <div id="bookingList" style="color: #ccc; font-size: 0.9rem; max-height: 150px; overflow-y: auto;"></div>
+          </div>
+
+          <div style="margin-top: 1rem; background: #1c1915; padding: 1rem; border-radius: 20px;">
+            <h5><i class="fas fa-history"></i> Activity Log</h5>
+            <div id="activityLog" class="activity-log"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOK MODAL -->
+    <div id="bookModal" class="hidden" style="background: #1f1b16; border: 2px solid var(--gold); padding: 1.8rem; border-radius: 30px; margin-top: 2rem;">
+      <h4 style="color: var(--gold);"><i class="fas fa-phone"></i> Book commodity</h4>
+      <p id="bookCommodityInfo" style="margin: 0.5rem 0;">Commodity: Maize · price 450 MK/kg</p>
+      <div class="form-group"><label>Your phone number</label><input type="text" id="buyerPhone" placeholder="e.g. 0999123456" /></div>
+      <button id="confirmBookBtn" class="btn-gold-fill"><i class="fas fa-check"></i> Confirm booking</button>
+      <button id="closeBookModal" style="background: transparent; color: #aaa; border: none; margin-left: 1rem;">Cancel</button>
+      <div id="bookMsg" style="margin-top: 0.8rem; color: #e0d6b0;"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <i class="fas fa-copyright"></i> steven mzemba @2026 Mchikumbe · 
+    <i class="fas fa-map-pin"></i> Blantyre · Zomba · Mzuzu · Lilongwe · 
+    <a href="https://github.com/stevenmzemba/mchikumbe" target="_blank" class="github-link">
+      <i class="fab fa-github"></i> View on GitHub
+    </a>
+  </footer>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = 'mchikumbe_data';
+      let data = {
+        commodities: [],
+        farmers: [],
+        bookings: [],
+        pendingVerifications: [],
+        activityLog: [],
+        nextId: 1,
+        adminLoggedIn: false
+      };
+
+      const ADMIN_USER = 'mzembasteve';
+      const ADMIN_PASS = 'beston2010';
+      const CITIES = ['Blantyre', 'Zomba', 'Mzuzu', 'Lilongwe'];
+
+      function loadData() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            data = parsed;
+            if (!data.commodities) data.commodities = [];
+            if (!data.farmers) data.farmers = [];
+            if (!data.bookings) data.bookings = [];
+            if (!data.pendingVerifications) data.pendingVerifications = [];
+            if (!data.activityLog) data.activityLog = [];
+            if (!data.nextId) data.nextId = 1;
+            if (data.adminLoggedIn === undefined) data.adminLoggedIn = false;
+          } else {
+            data.commodities = [
+              { id: 1, name: 'Maize', qty: 200, price: 480, location: 'Lilongwe', farmer: 'Chimwemwe Banda', img: '🌽', booked: false, bookedBy: null, approved: true, status: 'approved' },
+              { id: 2, name: 'Soya beans', qty: 150, price: 720, location: 'Blantyre', farmer: 'Grace Mwale', img: '🫘', booked: false, bookedBy: null, approved: true, status: 'approved' },
+              { id: 3, name: 'Rice', qty: 80, price: 950, location: 'Zomba', farmer: 'Peter Nkhoma', img: '🍚', booked: false, bookedBy: null, approved: true, status: 'approved' },
+              { id: 4, name: 'Pigeon beans', qty: 120, price: 630, location: 'Mzuzu', farmer: 'Elias Banda', img: '🫘', booked: false, bookedBy: null, approved: true, status: 'approved' },
+              { id: 5, name: 'Sorghum', qty: 300, price: 410, location: 'Lilongwe', farmer: 'Janet Phiri', img: '🌾', booked: false, bookedBy: null, approved: true, status: 'approved' }
+            ];
+            data.farmers = [
+              { name: 'Chimwemwe Banda', nationalId: '123456', businessId: 'BID-CHI1234', phone: '0999123456', city: 'Lilongwe' },
+              { name: 'Grace Mwale', nationalId: '789012', businessId: 'BID-GRA5678', phone: '0888123456', city: 'Blantyre' },
+              { name: 'Peter Nkhoma', nationalId: '345678', businessId: 'BID-PET9012', phone: '0999765432', city: 'Zomba' },
+              { name: 'Elias Banda', nationalId: '901234', businessId: 'BID-ELA3456', phone: '0888654321', city: 'Mzuzu' },
+              { name: 'Janet Phiri', nationalId: '567890', businessId: 'BID-JAN7890', phone: '0999876543', city: 'Lilongwe' }
+            ];
+            data.nextId = 6;
+            data.bookings = [];
+            data.pendingVerifications = [];
+            data.activityLog = [
+              { action: 'System initialized', time: new Date().toLocaleString(), type: 'info' }
+            ];
+            data.adminLoggedIn = false;
+            saveData();
+          }
+        } catch (e) { console.warn('Storage error'); }
+        data.commodities = data.commodities.map(c => ({ 
+          ...c, 
+          booked: c.booked || false, 
+          bookedBy: c.bookedBy || null, 
+          approved: c.approved !== undefined ? c.approved : true,
+          status: c.status || (c.approved !== false ? 'approved' : 'pending')
+        }));
+      }
+
+      function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        updateStats();
+        renderMarket();
+        renderFarmersList();
+      }
+
+      function addActivity(action, type = 'info') {
+        data.activityLog.push({
+          action: action,
+          time: new Date().toLocaleString(),
+          type: type
+        });
+        if (data.activityLog.length > 200) data.activityLog.shift();
+        saveData();
+      }
+
+      // DOM refs
+      const homePage = document.getElementById('home-page');
+      const marketPage = document.getElementById('market-page');
+      const farmersPage = document.getElementById('farmers-page');
+      const adminPage = document.getElementById('admin-page');
+      const navLinks = document.querySelectorAll('.nav-links a[data-page]');
+      const marketGrid = document.getElementById('marketGrid');
+      const farmersListContainer = document.getElementById('farmersListContainer');
+      const farmersTotalCount = document.getElementById('farmersTotalCount');
+      const registerBtn = document.getElementById('registerBtn');
+      const adminStatus = document.getElementById('adminStatus');
+      const adminDashboard = document.getElementById('adminDashboard');
+      const adminMsg = document.getElementById('adminMsg');
+      const adminApproveBtn = document.getElementById('adminApproveBtn');
+      const adminRejectBtn = document.getElementById('adminRejectBtn');
+      const adminDeleteCommodityBtn = document.getElementById('adminDeleteCommodityBtn');
+      const adminClearBookingsBtn = document.getElementById('adminClearBookingsBtn');
+      const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+      const bookingList = document.getElementById('bookingList');
+      const pendingList = document.getElementById('pendingList');
+      const pendingCountBadge = document.getElementById('pendingCountBadge');
+      const marketTotalCount = document.getElementById('marketTotalCount');
+      const activityLog = document.getElementById('activityLog');
+      const statApproved = document.getElementById('statApproved');
+      const statRejected = document.getElementById('statRejected');
+      const bookModal = document.getElementById('bookModal');
+      const bookCommodityInfo = document.getElementById('bookCommodityInfo');
+      const buyerPhone = document.getElementById('buyerPhone');
+      const confirmBookBtn = document.getElementById('confirmBookBtn');
+      const closeBookModal = document.getElementById('closeBookModal');
+      const bookMsg = document.getElementById('bookMsg');
+      const statCommodities = document.getElementById('statCommodities');
+      const statFarmers = document.getElementById('statFarmers');
+      const statBookings = document.getElementById('statBookings');
+      const statPending = document.getElementById('statPending');
+      const farmerCount = document.getElementById('farmerCount');
+      const commodityCount = document.getElementById('commodityCount');
+
+      // Admin Login Modal
+      const adminLoginModal = document.getElementById('adminLoginModal');
+      const adminLoginUser = document.getElementById('adminLoginUser');
+      const adminLoginPass = document.getElementById('adminLoginPass');
+      const adminLoginSubmit = document.getElementById('adminLoginSubmit');
+      const adminLoginError = document.getElementById('adminLoginError');
+      const adminLoginClose = document.getElementById('adminLoginClose');
+
+      // Farmer Login Modal
+      const farmerLoginModal = document.getElementById('farmerLoginModal');
+      const farmerLoginId = document.getElementById('farmerLoginId');
+      const farmerLoginSubmit = document.getElementById('farmerLoginSubmit');
+      const farmerLoginError = document.getElementById('farmerLoginError');
+      const farmerLoginClose = document.getElementById('farmerLoginClose');
+
+      let transactionFileData = null;
+      let currentFarmer = null;
+      let currentMarketFilter = 'all';
+
+      // Navigation
+      function navigateTo(page) {
+        document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+        const targetMap = {
+          'home': homePage,
+          'market': marketPage,
+          'farmers': farmersPage,
+          'admin': adminPage
+        };
+        if (targetMap[page]) {
+          targetMap[page].classList.add('active');
+          if (page === 'market') renderMarket();
+          if (page === 'home') renderHome();
+          if (page === 'farmers') renderFarmersList();
+          if (page === 'admin') renderActivityLog();
+        }
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.dataset.page === page);
+        });
+      }
+
+      navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const page = this.dataset.page;
+          if (page === 'admin') {
+            if (!data.adminLoggedIn) {
+              openAdminLogin();
+              return;
+            }
+          }
+          navigateTo(page);
+        });
+      });
+
+      // Render Activity Log
+      function renderActivityLog() {
+        if (!activityLog) return;
+        if (data.activityLog.length === 0) {
+          activityLog.innerHTML = '<div style="color: #888; text-align: center; padding: 1rem;">No activity recorded yet.</div>';
+          return;
+        }
+        activityLog.innerHTML = data.activityLog.slice().reverse().map(log => `
+          <div class="activity-item">
+            <span class="highlight">${log.action}</span>
+            <span class="time">${log.time}</span>
+          </div>
+        `).join('');
+      }
+
+      // Render Farmers List by City
+      function renderFarmersList() {
+        if (!farmersListContainer) return;
+        
+        if (data.farmers.length === 0) {
+          farmersListContainer.innerHTML = '<div class="no-farmers">No registered farmers yet.</div>';
+          farmersTotalCount.textContent = '0 farmers';
+          return;
+        }
+
+        farmersTotalCount.textContent = `${data.farmers.length} farmers`;
+        
+        const farmersByCity = {};
+        CITIES.forEach(city => { farmersByCity[city] = []; });
+        data.farmers.forEach(farmer => {
+          const city = farmer.city || 'Unassigned';
+          if (!farmersByCity[city]) farmersByCity[city] = [];
+          farmersByCity[city].push(farmer);
+        });
+
+        let html = '';
+        CITIES.forEach(city => {
+          const farmers = farmersByCity[city] || [];
+          if (farmers.length === 0) {
+            html += `
+              <div class="city-group">
+                <h3><i class="fas fa-map-pin"></i> ${city}</h3>
+                <p style="color: #666; padding: 0.5rem 0;">No farmers registered in ${city} yet.</p>
+              </div>
+            `;
+          } else {
+            html += `
+              <div class="city-group">
+                <h3><i class="fas fa-map-pin"></i> ${city} <span style="font-size: 0.8rem; color: #888;">(${farmers.length} farmers)</span></h3>
+            `;
+            farmers.forEach(farmer => {
+              html += `
+                <div class="farmer-item">
+                  <span class="name"><i class="fas fa-user"></i> ${farmer.name}</span>
+                  <span class="phone"><i class="fas fa-phone"></i> ${farmer.phone || 'N/A'}</span>
+                  <span class="business-id"><i class="fas fa-id-badge"></i> ${farmer.businessId}</span>
+                </div>
+              `;
+            });
+            html += `</div>`;
+          }
+        });
+
+        farmersListContainer.innerHTML = html;
+      }
+
+      // Render Market Page
+      function renderMarket() {
+        if (!marketGrid) return;
+        let items = [];
+        if (currentMarketFilter === 'all') {
+          items = data.commodities;
+        } else if (currentMarketFilter === 'available') {
+          items = data.commodities.filter(c => c.approved !== false && !c.booked);
+        } else if (currentMarketFilter === 'booked') {
+          items = data.commodities.filter(c => c.approved !== false && c.booked);
+        } else if (currentMarketFilter === 'pending') {
+          items = data.commodities.filter(c => c.approved === false && c.status !== 'rejected');
+        } else if (currentMarketFilter === 'rejected') {
+          items = data.commodities.filter(c => c.status === 'rejected');
+        }
+        
+        marketGrid.innerHTML = '';
+        if (items.length === 0) {
+          marketGrid.innerHTML = '<p style="color: #888; text-align: center; padding: 2rem;">No commodities found in this category.</p>';
+          marketTotalCount.textContent = '0 items';
+          return;
+        }
+        
+        marketTotalCount.textContent = `${items.length} items`;
+        items.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'commodity-card';
+          if (c.booked) card.classList.add('booked-commodity');
+          if (c.status === 'rejected') card.style.borderColor = '#7a2d2d';
+          if (c.approved === false && c.status !== 'rejected') card.style.borderColor = '#7a7a2d';
+          
+          let statusText = '✅ Available';
+          let statusClass = 'status-available';
+          if (c.status === 'rejected') {
+            statusText = '❌ Rejected';
+            statusClass = 'status-rejected';
+          } else if (c.approved === false) {
+            statusText = '⏳ Pending Approval';
+            statusClass = 'status-pending';
+          } else if (c.booked) {
+            statusText = '📌 Booked';
+            statusClass = 'status-booked';
+          }
+          
+          card.innerHTML = `
+            <div class="emoji-big">${c.img || '📦'}</div>
+            <h4>${c.name}</h4>
+            <div class="meta"><span>📍 ${c.location}</span><span>👨‍🌾 ${c.farmer}</span></div>
+            <div class="meta">📦 ${c.qty} kg</div>
+            <div class="price">MK ${c.price} / kg</div>
+            <div><span class="status-badge ${statusClass}">${statusText}</span></div>
+            <button class="btn-book" data-id="${c.id}" ${(c.booked || c.approved === false || c.status === 'rejected') ? 'disabled' : ''}>
+              ${c.booked ? 'Already Booked' : c.status === 'rejected' ? 'Rejected' : c.approved === false ? 'Pending Approval' : '<i class="fas fa-shopping-cart"></i> Book now'}
+            </button>
+          `;
+          marketGrid.appendChild(card);
+        });
+        
+        document.querySelectorAll('#marketGrid .btn-book:not([disabled])').forEach(btn => {
+          btn.addEventListener('click', function(e) {
+            const id = parseInt(this.dataset.id);
+            const commodity = data.commodities.find(c => c.id === id);
+            if (commodity && !commodity.booked && commodity.approved !== false) {
+              bookCommodityInfo.innerText = `📦 ${commodity.name} · ${commodity.qty} kg · MK ${commodity.price}/kg · ${commodity.location} (${commodity.farmer})`;
+              bookModal.classList.remove('hidden');
+              bookMsg.innerText = '';
+              buyerPhone.value = '';
+              confirmBookBtn.dataset.commodityId = id;
+            }
+          });
+        });
+        
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.filter === currentMarketFilter);
+        });
+      }
+
+      // Render Home Page
+      function renderHome() {
+        const grid = document.getElementById('commodityGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        const approved = data.commodities.filter(c => c.approved !== false && c.status !== 'rejected');
+        approved.forEach(c => {
+          const card = document.createElement('div');
+          card.className = 'commodity-card';
+          if (c.booked) card.classList.add('booked-commodity');
+          const statusText = c.booked ? '📌 Booked' : '✅ Available';
+          const statusClass = c.booked ? 'status-booked' : 'status-available';
+          card.innerHTML = `
+            <div class="emoji-big">${c.img || '📦'}</div>
+            <h4>${c.name}</h4>
+            <div class="meta"><span>📍 ${c.location}</span><span>👨‍🌾 ${c.farmer}</span></div>
+            <div class="meta">📦 ${c.qty} kg</div>
+            <div class="price">MK ${c.price} / kg</div>
+            <div><span class="status-badge ${statusClass}">${statusText}</span></div>
+            <button class="btn-book" data-id="${c.id}" ${c.booked ? 'disabled' : ''}>
+              ${c.booked ? 'Already Booked' : '<i class="fas fa-shopping-cart"></i> Book now'}
+            </button>
+          `;
+          grid.appendChild(card);
+        });
+        document.querySelectorAll('#commodityGrid .btn-book:not([disabled])').forEach(btn => {
+          btn.addEventListener('click', function(e) {
+            const id = parseInt(this.dataset.id);
+            const commodity = data.commodities.find(c => c.id === id);
+            if (commodity && !commodity.booked && commodity.approved !== false) {
+              bookCommodityInfo.innerText = `📦 ${commodity.name} · ${commodity.qty} kg · MK ${commodity.price}/kg · ${commodity.location} (${commodity.farmer})`;
+              bookModal.classList.remove('hidden');
+              bookMsg.innerText = '';
+              buyerPhone.value = '';
+              confirmBookBtn.dataset.commodityId = id;
+            }
+          });
+        });
+        updateStats();
+      }
+
+      function updateStats() {
+        const approved = data.commodities.filter(c => c.approved !== false && c.status !== 'rejected');
+        const rejected = data.commodities.filter(c => c.status === 'rejected');
+        const pending = data.commodities.filter(c => c.approved === false && c.status !== 'rejected');
+        
+        if (farmerCount) farmerCount.innerText = data.farmers.length;
+        if (commodityCount) commodityCount.innerText = approved.length;
+        if (statCommodities) statCommodities.innerText = data.commodities.length;
+        if (statFarmers) statFarmers.innerText = data.farmers.length;
+        if (statBookings) statBookings.innerText = data.bookings.length;
+        if (statPending) statPending.innerText = pending.length;
+        if (statApproved) statApproved.innerText = approved.length;
+        if (statRejected) statRejected.innerText = rejected.length;
+        if (pendingCountBadge) pendingCountBadge.innerText = pending.length > 0 ? `(${pending.length})` : '';
+        
+        if (bookingList) {
+          bookingList.innerHTML = data.bookings.length === 0 ? 'No bookings yet.' :
+            data.bookings.slice().reverse().map(b => 
+              `<div style="border-bottom:1px solid #2f2a1f; padding:4px 0;">📞 ${b.phone} · ${b.commodityName} (${b.farmer}) · ${b.date}</div>`
+            ).join('');
+        }
+        
+        if (pendingList) {
+          if (pending.length === 0) {
+            pendingList.innerHTML = 'No pending verifications.';
+          } else {
+            pendingList.innerHTML = data.commodities.filter(c => c.approved === false && c.status !== 'rejected').map((c, idx) => `
+              <div class="pending-item" style="border-bottom:1px solid #2f2a1f; padding:8px 0;">
+                <input type="radio" name="pendingSelect" value="${c.id}" id="pending_${c.id}" />
+                <label for="pending_${c.id}" style="cursor:pointer;">
+                  <strong>${c.farmer}</strong> · ${c.name} · 
+                  <span style="color:var(--gold);">${c.location}</span> · 
+                  <span style="color:#aaa;">${c.qty} kg @ MK${c.price}</span>
+                  <span style="font-size:0.7rem; color:#888; display:block;">Pending approval</span>
+                </label>
+              </div>
+            `).join('');
+          }
+        }
+
+        adminStatus.innerHTML = data.adminLoggedIn ? '✅ Admin logged in' : '🔒 Not logged in';
+        adminDashboard.classList.toggle('hidden', !data.adminLoggedIn);
+        if (data.adminLoggedIn) renderActivityLog();
+      }
+
+      // Filter buttons for market
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          currentMarketFilter = this.dataset.filter;
+          renderMarket();
+        });
+      });
+
+      // BOOKING
+      confirmBookBtn.addEventListener('click', function() {
+        const phone = buyerPhone.value.trim();
+        if (!phone) { bookMsg.innerText = '⚠️ Please enter a phone number.'; return; }
+        const id = parseInt(this.dataset.commodityId);
+        const commodity = data.commodities.find(c => c.id === id);
+        if (commodity && !commodity.booked && commodity.approved !== false) {
+          commodity.booked = true;
+          commodity.bookedBy = phone;
+          data.bookings.push({
+            commodityId: id,
+            phone: phone,
+            farmer: commodity.farmer,
+            commodityName: commodity.name,
+            date: new Date().toLocaleString()
+          });
+          addActivity(`📞 Booking: ${commodity.name} by ${phone} from ${commodity.farmer}`, 'booking');
+          saveData();
+          renderHome();
+          renderMarket();
+          bookMsg.innerText = `✅ Booking confirmed! Admin will connect you with ${commodity.farmer} (phone: ${phone}) to discuss logistics.`;
+          setTimeout(() => { bookModal.classList.add('hidden'); }, 3000);
+        }
+      });
+
+      closeBookModal.addEventListener('click', () => bookModal.classList.add('hidden'));
+
+      // REGISTER BUTTON - opens farmer registration
+      registerBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        // Show farmer registration form
+        const farmerSection = document.getElementById('farmer-page');
+        if (farmerSection) {
+          farmerSection.classList.remove('hidden');
+          farmerSection.style.display = 'block';
+          document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+          farmerSection.classList.add('active');
+          // Scroll to registration form
+          const registerForm = document.getElementById('registerForm');
+          if (registerForm) registerForm.scrollIntoView({ behavior: 'smooth' });
+        }
+        // Update nav
+        navLinks.forEach(link => {
+          link.classList.toggle('active', link.dataset.page === 'farmer');
+        });
+      });
+
+      // ADMIN LOGIN
+      function openAdminLogin() {
+        adminLoginModal.classList.remove('hidden');
+        adminLoginUser.value = '';
+        adminLoginPass.value = '';
+        adminLoginError.innerText = '';
+        adminLoginUser.focus();
+      }
+
+      function closeAdminLogin() {
+        adminLoginModal.classList.add('hidden');
+      }
+
+      adminLoginSubmit.addEventListener('click', function() {
+        const user = adminLoginUser.value.trim();
+        const pass = adminLoginPass.value.trim();
+        if (user === ADMIN_USER && pass === ADMIN_PASS) {
+          data.adminLoggedIn = true;
+          addActivity('🔐 Admin logged in', 'admin');
+          saveData();
+          closeAdminLogin();
+          updateStats();
+          adminMsg.innerHTML = '✅ Admin logged in successfully.';
+          navigateTo('admin');
+        } else {
+          adminLoginError.innerText = '❌ Invalid username or password.';
+        }
+      });
+
+      adminLoginPass.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') adminLoginSubmit.click();
+      });
+      adminLoginUser.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') adminLoginPass.focus();
+      });
+      adminLoginClose.addEventListener('click', closeAdminLogin);
+      adminLoginModal.addEventListener('click', function(e) {
+        if (e.target === adminLoginModal) closeAdminLogin();
+      });
+
+      // ADMIN ACTIONS
+      adminLogoutBtn.addEventListener('click', function() {
+        data.adminLoggedIn = false;
+        addActivity('🔐 Admin logged out', 'admin');
+        saveData();
+        updateStats();
+        adminMsg.innerHTML = '👋 Logged out.';
+        navigateTo('home');
+      });
+
+      adminApproveBtn.addEventListener('click', function() {
+        if (!data.adminLoggedIn) { adminMsg.innerHTML = '⛔ Login as admin first.'; return; }
+        const selected = document.querySelector('input[name="pendingSelect"]:checked');
+        if (!selected) { adminMsg.innerHTML = '⚠️ Please select a pending verification.'; return; }
+        const id = parseInt(selected.value);
+        const commodity = data.commodities.find(c => c.id === id);
+        if (commodity) {
+          commodity.approved = true;
+          commodity.status = 'approved';
+          addActivity(`✅ Approved commodity: ${commodity.name} from ${commodity.farmer}`, 'approval');
+          adminMsg.innerHTML = `✅ Approved ${commodity.name} from ${commodity.farmer}. Now visible in market.`;
+          saveData();
+          renderHome();
+          renderMarket();
+          updateStats();
+        }
+      });
+
+      adminRejectBtn.addEventListener('click', function() {
+        if (!data.adminLoggedIn) { adminMsg.innerHTML = '⛔ Login as admin first.'; return; }
+        const selected = document.querySelector('input[name="pendingSelect"]:checked');
+        if (!selected) { adminMsg.innerHTML = '⚠️ Please select a pending verification.'; return; }
+        const id = parseInt(selected.value);
+        const commodity = data.commodities.find(c => c.id === id);
+        if (commodity) {
+          commodity.status = 'rejected';
+          commodity.approved = false;
+          addActivity(`❌ Rejected commodity: ${commodity.name} from ${commodity.farmer}`, 'rejection');
+          adminMsg.innerHTML = `❌ Rejected ${commodity.name} from ${commodity.farmer}.`;
+          saveData();
+          renderHome();
+          renderMarket();
+          updateStats();
+        }
+      });
+
+      adminDeleteCommodityBtn.addEventListener('click', function() {
+        if (!data.adminLoggedIn) { adminMsg.innerHTML = '⛔ Login as admin first.'; return; }
+        const approved = data.commodities.filter(c => c.approved !== false);
+        if (approved.length === 0) { adminMsg.innerHTML = '⚠️ No commodities to delete.'; return; }
+        const last = approved[approved.length - 1];
+        data.commodities = data.commodities.filter(c => c.id !== last.id);
+        addActivity(`🗑️ Deleted commodity: ${last.name} by ${last.farmer}`, 'deletion');
+        saveData();
+        renderHome();
+        renderMarket();
+        adminMsg.innerHTML = `🗑️ Removed commodity: ${last.name} (by ${last.farmer})`;
+      });
+
+      adminClearBookingsBtn.addEventListener('click', function() {
+        if (!data.adminLoggedIn) { adminMsg.innerHTML = '⛔ Login as admin first.'; return; }
+        data.bookings = [];
+        data.commodities.forEach(c => { c.booked = false; c.bookedBy = null; });
+        addActivity('🧹 All bookings cleared', 'admin');
+        saveData();
+        renderHome();
+        renderMarket();
+        adminMsg.innerHTML = '🧹 All bookings cleared.';
+      });
+
+      // INIT
+      loadData();
+      renderHome();
+      renderMarket();
+      renderFarmersList();
+      updateStats();
+      if (data.adminLoggedIn) {
+        updateStats();
+        adminMsg.innerHTML = '✅ Admin session restored.';
+        renderActivityLog();
+      }
+    })();
+  </script>
+</body>
+</html>
