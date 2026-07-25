@@ -131,6 +131,45 @@
     .activity-item { border-bottom: 1px solid #2f2a1f; padding: 0.5rem 0; font-size: 0.9rem; color: #ccc; }
     .activity-item .time { color: #666; font-size: 0.8rem; }
     .activity-item .highlight { color: var(--gold); }
+    .admin-farmers {
+      margin-top: 1.5rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .admin-farmer-card {
+      background: #151310;
+      border: 1px solid #3f382a;
+      border-radius: 20px;
+      padding: 1rem;
+    }
+    .admin-farmer-card .farmer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .admin-farmer-card .farmer-meta { display: grid; gap: 0.35rem; }
+    .admin-farmer-card .id-thumb {
+      width: 100%;
+      max-width: 140px;
+      border-radius: 16px;
+      border: 1px solid #4a4130;
+      margin-top: 0.75rem;
+    }
+    .admin-farmer-card .farmer-info {
+      display: grid;
+      gap: 0.4rem;
+    }
+    .admin-farmer-card .id-label {
+      color: #ccc;
+      font-size: 0.85rem;
+      background: #1f1b16;
+      padding: 0.35rem 0.75rem;
+      border-radius: 24px;
+      border: 1px solid #3f382a;
+      display: inline-block;
+    }
     .status-approved { color: #7ddf7d; }
     .status-rejected { color: #df7d7d; }
     .status-pending-text { color: #dfdf7d; }
@@ -280,6 +319,110 @@
             <h5><i class="fas fa-history"></i> Activity Log</h5>
             <div id="activityLog" class="activity-log"></div>
           </div>
+
+          <div class="admin-farmers">
+            <div class="admin-farmer-card">
+              <h5><i class="fas fa-user-plus"></i> Register new farmer</h5>
+              <form id="adminRegisterFarmerForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="adminFarmerName" placeholder="Farmer full name" required />
+                  </div>
+                  <div class="form-group">
+                    <label>City</label>
+                    <select id="adminFarmerCity" required>
+                      <option value="">Select city</option>
+                      <option value="Blantyre">Blantyre</option>
+                      <option value="Zomba">Zomba</option>
+                      <option value="Mzuzu">Mzuzu</option>
+                      <option value="Lilongwe">Lilongwe</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="adminFarmerPhone" placeholder="e.g. 0999123456" required />
+                  </div>
+                  <div class="form-group">
+                    <label>National ID</label>
+                    <input type="text" id="adminFarmerNationalId" placeholder="e.g. 123456789" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Business ID</label>
+                    <input type="text" id="adminFarmerBusinessId" placeholder="e.g. BID-CHI1234" required />
+                  </div>
+                  <div class="form-group">
+                    <label>National ID photo</label>
+                    <div class="file-upload-area" id="adminFarmerIdPhotoArea">
+                      <p id="adminFarmerIdPhotoLabel">Click or tap to upload image</p>
+                      <input type="file" id="adminFarmerIdPhoto" accept="image/*" />
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group" style="text-align:right;">
+                  <button id="adminRegisterFarmerBtn" type="submit" class="btn-gold-fill"><i class="fas fa-user-plus"></i> Register Farmer</button>
+                </div>
+              </form>
+              <div id="adminRegisterMsg" style="color: #e0d6b0; font-size: 0.95rem;"></div>
+              <img id="adminNationalIdPreview" class="id-thumb hidden" alt="National ID preview" />
+            </div>
+            <div class="admin-farmer-card">
+              <h5><i class="fas fa-users-cog"></i> Manage registered farmers</h5>
+              <div id="adminFarmersList">No farmers registered yet.</div>
+            </div>
+            <div class="admin-farmer-card">
+              <h5><i class="fas fa-box-open"></i> Add and remove commodities</h5>
+              <form id="adminAddCommodityForm">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Commodity name</label>
+                    <input type="text" id="adminCommodityName" placeholder="e.g. Maize" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Farmer</label>
+                    <select id="adminCommodityFarmer" required>
+                      <option value="">Select farmer</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Quantity (kg)</label>
+                    <input type="number" id="adminCommodityQty" placeholder="e.g. 200" min="1" required />
+                  </div>
+                  <div class="form-group">
+                    <label>Price (MK/kg)</label>
+                    <input type="number" id="adminCommodityPrice" placeholder="e.g. 450" min="1" required />
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label>Location</label>
+                    <select id="adminCommodityLocation" required>
+                      <option value="">Select city</option>
+                      <option value="Blantyre">Blantyre</option>
+                      <option value="Zomba">Zomba</option>
+                      <option value="Mzuzu">Mzuzu</option>
+                      <option value="Lilongwe">Lilongwe</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Emoji / Icon</label>
+                    <input type="text" id="adminCommodityEmoji" placeholder="e.g. 🌽" maxlength="2" />
+                  </div>
+                </div>
+                <div class="form-group" style="text-align:right;">
+                  <button id="adminAddCommodityBtn" type="submit" class="btn-gold-fill btn-success"><i class="fas fa-plus-circle"></i> Add commodity</button>
+                </div>
+              </form>
+              <div id="adminCommodityFormMsg" style="color: #e0d6b0; font-size: 0.95rem;"></div>
+              <div id="adminCommodityList" style="margin-top: 1rem; color:#ccc;">No commodities available.</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -328,6 +471,7 @@
             data = parsed;
             if (!data.commodities) data.commodities = [];
             if (!data.farmers) data.farmers = [];
+            data.farmers = data.farmers.map(f => ({ ...f, nationalIdPhoto: f.nationalIdPhoto || null }));
             if (!data.bookings) data.bookings = [];
             if (!data.pendingVerifications) data.pendingVerifications = [];
             if (!data.activityLog) data.activityLog = [];
@@ -346,7 +490,7 @@
               { name: 'Grace Mwale', nationalId: '789012', businessId: 'BID-GRA5678', phone: '0888123456', city: 'Blantyre' },
               { name: 'Peter Nkhoma', nationalId: '345678', businessId: 'BID-PET9012', phone: '0999765432', city: 'Zomba' },
               { name: 'Elias Banda', nationalId: '901234', businessId: 'BID-ELA3456', phone: '0888654321', city: 'Mzuzu' },
-              { name: 'Janet Phiri', nationalId: '567890', businessId: 'BID-JAN7890', phone: '0999876543', city: 'Lilongwe' }
+              { name: 'Janet Phiri', nationalId: '567890', businessId: 'BID-JAN7890', phone: '0999876543', city: 'Lilongwe', nationalIdPhoto: null }
             ];
             data.nextId = 6;
             data.bookings = [];
@@ -372,6 +516,11 @@
         updateStats();
         renderMarket();
         renderFarmersList();
+        if (data.adminLoggedIn) {
+          renderAdminFarmerList();
+          renderAdminCommoditySelector();
+          renderAdminCommodityList();
+        }
       }
 
       function addActivity(action, type = 'info') {
@@ -402,9 +551,20 @@
       const adminDeleteCommodityBtn = document.getElementById('adminDeleteCommodityBtn');
       const adminClearBookingsBtn = document.getElementById('adminClearBookingsBtn');
       const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+      const adminAddCommodityForm = document.getElementById('adminAddCommodityForm');
+      const adminCommodityName = document.getElementById('adminCommodityName');
+      const adminCommodityFarmer = document.getElementById('adminCommodityFarmer');
+      const adminCommodityQty = document.getElementById('adminCommodityQty');
+      const adminCommodityPrice = document.getElementById('adminCommodityPrice');
+      const adminCommodityLocation = document.getElementById('adminCommodityLocation');
+      const adminCommodityEmoji = document.getElementById('adminCommodityEmoji');
+      const adminCommodityFormMsg = document.getElementById('adminCommodityFormMsg');
+      const adminCommodityList = document.getElementById('adminCommodityList');
+      const adminFarmerList = document.getElementById('adminFarmersList');
       const bookingList = document.getElementById('bookingList');
       const pendingList = document.getElementById('pendingList');
       const pendingCountBadge = document.getElementById('pendingCountBadge');
+      const adminRegisterFarmerForm = document.getElementById('adminRegisterFarmerForm');
       const marketTotalCount = document.getElementById('marketTotalCount');
       const activityLog = document.getElementById('activityLog');
       const statApproved = document.getElementById('statApproved');
@@ -438,6 +598,7 @@
       const farmerLoginClose = document.getElementById('farmerLoginClose');
 
       let transactionFileData = null;
+      let adminFarmerPhotoDataUrl = null;
       let currentFarmer = null;
       let currentMarketFilter = 'all';
 
@@ -540,6 +701,173 @@
         });
 
         farmersListContainer.innerHTML = html;
+      }
+
+      function renderAdminFarmerList() {
+        if (!adminFarmerList) return;
+        if (data.farmers.length === 0) {
+          adminFarmerList.innerHTML = '<div style="color:#888; padding:0.7rem;">No farmers currently registered.</div>';
+          renderAdminCommoditySelector();
+          return;
+        }
+        adminFarmerList.innerHTML = data.farmers.map((farmer, idx) => `
+          <div class="farmer-item" style="justify-content: space-between; gap:1rem;">
+            <div>
+              <div class="name"><i class="fas fa-user"></i> ${farmer.name}</div>
+              <div class="phone"><i class="fas fa-phone"></i> ${farmer.phone || 'N/A'}</div>
+              <div class="business-id"><i class="fas fa-id-badge"></i> ${farmer.businessId}</div>
+              <div class="business-id" style="margin-top:0.3rem; background:#23201a; color:#ccc;">National ID: ${farmer.nationalId || 'N/A'}</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
+              ${farmer.nationalIdPhoto ? `<img src="${farmer.nationalIdPhoto}" alt="ID photo" style="max-width:100px; border-radius:12px; border:1px solid #4a4130;" />` : `<span style="color:#888; font-size:0.85rem;">No ID photo</span>`}
+              <button class="btn-gold-fill btn-danger" data-index="${idx}" style="padding:0.45rem 0.8rem; font-size:0.85rem;">Remove</button>
+            </div>
+          </div>`).join('');
+        adminFarmerList.querySelectorAll('button[data-index]').forEach(btn => {
+          btn.addEventListener('click', function() {
+            removeFarmer(parseInt(this.dataset.index, 10));
+          });
+        });
+        renderAdminCommoditySelector();
+      }
+
+      function renderAdminCommoditySelector() {
+        if (!adminCommodityFarmer) return;
+        adminCommodityFarmer.innerHTML = '<option value="">Select farmer</option>' + data.farmers.map(f => `
+          <option value="${f.businessId}">${f.name} (${f.businessId})</option>
+        `).join('');
+      }
+
+      function renderAdminCommodityList() {
+        if (!adminCommodityList) return;
+        if (data.commodities.length === 0) {
+          adminCommodityList.innerHTML = '<div style="color:#888; padding:0.7rem;">No commodities added yet.</div>';
+          return;
+        }
+        adminCommodityList.innerHTML = data.commodities.map(c => `
+          <div class="farmer-item" style="justify-content: space-between; gap:1rem;">
+            <div>
+              <div class="name"><i class="fas fa-box"></i> ${c.name}</div>
+              <div class="phone">👤 ${c.farmer} · ${c.businessId || ''}</div>
+              <div class="business-id">📍 ${c.location} · ${c.qty} kg · MK ${c.price}/kg</div>
+              <div class="business-id" style="margin-top:0.3rem; background:#23201a; color:#ccc;">Status: ${c.status === 'rejected' ? 'Rejected' : c.approved === false ? 'Pending' : 'Approved'}</div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-end;">
+              <span style="font-size:1.8rem;">${c.img || '📦'}</span>
+              <button class="btn-gold-fill btn-danger" data-id="${c.id}" style="padding:0.45rem 0.8rem; font-size:0.85rem;">Remove</button>
+            </div>
+          </div>`).join('');
+        adminCommodityList.querySelectorAll('button[data-id]').forEach(btn => {
+          btn.addEventListener('click', function() {
+            removeCommodity(parseInt(this.dataset.id, 10));
+          });
+        });
+      }
+
+      function addAdminCommodity() {
+        if (!data.adminLoggedIn) { adminCommodityFormMsg.innerText = '⛔ Login as admin first.'; return; }
+        const name = adminCommodityName.value.trim();
+        const qty = parseInt(adminCommodityQty.value, 10);
+        const price = parseFloat(adminCommodityPrice.value);
+        const location = adminCommodityLocation.value;
+        const farmerId = adminCommodityFarmer.value;
+        const emoji = adminCommodityEmoji.value.trim() || '📦';
+
+        if (!name || !qty || !price || !location || !farmerId) {
+          adminCommodityFormMsg.innerText = '⚠️ Fill all commodity fields and select a farmer.';
+          return;
+        }
+        const farmer = data.farmers.find(f => f.businessId === farmerId);
+        if (!farmer) {
+          adminCommodityFormMsg.innerText = '⚠️ Selected farmer not found.';
+          return;
+        }
+
+        data.commodities.push({
+          id: data.nextId++,
+          name,
+          qty,
+          price,
+          location,
+          farmer: farmer.name,
+          businessId: farmer.businessId,
+          img: emoji,
+          booked: false,
+          bookedBy: null,
+          approved: true,
+          status: 'approved'
+        });
+        addActivity(`➕ Added commodity: ${name} by ${farmer.name}`, 'admin');
+        adminCommodityFormMsg.innerText = `✅ Added commodity ${name}.`;
+        adminCommodityName.value = '';
+        adminCommodityQty.value = '';
+        adminCommodityPrice.value = '';
+        adminCommodityLocation.value = '';
+        adminCommodityFarmer.value = '';
+        adminCommodityEmoji.value = '';
+        saveData();
+        renderAdminCommodityList();
+      }
+
+      function removeCommodity(id) {
+        if (!data.adminLoggedIn) { adminCommodityFormMsg.innerText = '⛔ Login as admin first.'; return; }
+        const commodity = data.commodities.find(c => c.id === id);
+        if (!commodity) return;
+        if (!confirm(`Remove commodity ${commodity.name} offered by ${commodity.farmer}?`)) return;
+        data.commodities = data.commodities.filter(c => c.id !== id);
+        addActivity(`🗑️ Removed commodity: ${commodity.name} by ${commodity.farmer}`, 'admin');
+        adminCommodityFormMsg.innerText = `✅ Removed commodity ${commodity.name}.`;
+        saveData();
+        renderAdminCommodityList();
+      }
+
+      function registerAdminFarmer() {
+        if (!data.adminLoggedIn) { adminFarmerFormMsg.innerText = '⛔ Login as admin first.'; return; }
+        const name = adminFarmerName.value.trim();
+        const phone = adminFarmerPhone.value.trim();
+        const city = adminFarmerCity.value;
+        const businessId = adminFarmerBusinessId.value.trim();
+        const nationalId = adminFarmerNationalId.value.trim();
+        if (!name || !phone || !city || !businessId || !nationalId) {
+          adminFarmerFormMsg.innerText = '⚠️ Fill all required farmer fields.';
+          return;
+        }
+        if (data.farmers.some(f => f.businessId.toLowerCase() === businessId.toLowerCase())) {
+          adminFarmerFormMsg.innerText = '⚠️ Business ID already exists.';
+          return;
+        }
+        data.farmers.push({
+          name,
+          phone,
+          city,
+          businessId,
+          nationalId,
+          nationalIdPhoto: adminFarmerPhotoDataUrl
+        });
+        addActivity(`➕ Registered farmer: ${name} (${businessId})`, 'admin');
+        adminFarmerFormMsg.innerText = `✅ Registered farmer ${name}.`;
+        adminFarmerName.value = '';
+        adminFarmerPhone.value = '';
+        adminFarmerCity.value = '';
+        adminFarmerBusinessId.value = '';
+        adminFarmerNationalId.value = '';
+        adminFarmerIdPhoto.value = '';
+        adminFarmerPhotoDataUrl = null;
+        adminFarmerIdPhotoLabel.innerText = 'Click to upload image';
+        saveData();
+        renderAdminFarmerList();
+      }
+
+      function removeFarmer(index) {
+        if (!data.adminLoggedIn) { adminFarmerFormMsg.innerText = '⛔ Login as admin first.'; return; }
+        const farmer = data.farmers[index];
+        if (!farmer) return;
+        if (!confirm(`Remove farmer ${farmer.name} (${farmer.businessId})?`)) return;
+        data.farmers.splice(index, 1);
+        addActivity(`🗑️ Removed farmer: ${farmer.name} (${farmer.businessId})`, 'admin');
+        adminFarmerFormMsg.innerText = `✅ Removed farmer ${farmer.name}.`;
+        saveData();
+        renderAdminFarmerList();
       }
 
       // Render Market Page
@@ -702,7 +1030,12 @@
 
         adminStatus.innerHTML = data.adminLoggedIn ? '✅ Admin logged in' : '🔒 Not logged in';
         adminDashboard.classList.toggle('hidden', !data.adminLoggedIn);
-        if (data.adminLoggedIn) renderActivityLog();
+        if (data.adminLoggedIn) {
+          renderActivityLog();
+          renderAdminFarmerList();
+          renderAdminCommoditySelector();
+          renderAdminCommodityList();
+        }
       }
 
       // Filter buttons for market
@@ -740,24 +1073,18 @@
 
       closeBookModal.addEventListener('click', () => bookModal.classList.add('hidden'));
 
-      // REGISTER BUTTON - opens farmer registration
+      // REGISTER BUTTON - admin registers farmers
       registerBtn.addEventListener('click', function(e) {
         e.preventDefault();
-        // Show farmer registration form
-        const farmerSection = document.getElementById('farmer-page');
-        if (farmerSection) {
-          farmerSection.classList.remove('hidden');
-          farmerSection.style.display = 'block';
-          document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
-          farmerSection.classList.add('active');
-          // Scroll to registration form
-          const registerForm = document.getElementById('registerForm');
-          if (registerForm) registerForm.scrollIntoView({ behavior: 'smooth' });
+        if (!data.adminLoggedIn) {
+          openAdminLogin();
+          adminLoginError.innerText = 'Login as admin to register or manage farmers.';
+          return;
         }
-        // Update nav
-        navLinks.forEach(link => {
-          link.classList.toggle('active', link.dataset.page === 'farmer');
-        });
+        navigateTo('admin');
+        setTimeout(() => {
+          if (adminFarmerName) adminFarmerName.focus();
+        }, 100);
       });
 
       // ADMIN LOGIN
@@ -799,6 +1126,44 @@
       adminLoginModal.addEventListener('click', function(e) {
         if (e.target === adminLoginModal) closeAdminLogin();
       });
+
+      if (adminFarmerIdPhotoArea && adminFarmerIdPhoto) {
+        adminFarmerIdPhotoArea.addEventListener('click', function() {
+          adminFarmerIdPhoto.click();
+        });
+      }
+
+      if (adminFarmerIdPhoto) {
+        adminFarmerIdPhoto.addEventListener('change', function() {
+          const file = this.files && this.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function(event) {
+            adminFarmerPhotoDataUrl = event.target.result;
+            if (adminFarmerIdPhotoLabel) adminFarmerIdPhotoLabel.innerText = file.name;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      if (adminRegisterFarmerBtn) {
+        adminRegisterFarmerBtn.addEventListener('click', function(event) {
+          event.preventDefault();
+          registerAdminFarmer();
+        });
+      }
+      if (adminRegisterFarmerForm) {
+        adminRegisterFarmerForm.addEventListener('submit', function(event) {
+          event.preventDefault();
+          registerAdminFarmer();
+        });
+      }
+      if (adminAddCommodityForm) {
+        adminAddCommodityForm.addEventListener('submit', function(event) {
+          event.preventDefault();
+          addAdminCommodity();
+        });
+      }
 
       // ADMIN ACTIONS
       adminLogoutBtn.addEventListener('click', function() {
